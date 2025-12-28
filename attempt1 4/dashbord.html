@@ -1,0 +1,678 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>AI Internship Portal - Dashboard</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <script src="api.js"></script>
+
+  <style>
+    body {
+      font-family: "Segoe UI", Tahoma, Geneva, Verdana, sans-serif;
+      background-color: #f8f9fc;
+      margin: 0;
+      padding: 0;
+    }
+
+    /* Navbar */
+    .navbar {
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      background-color: #fff;
+      padding: 15px 40px;
+      border-bottom: 1px solid #e0e0e0;
+    }
+
+    .navbar-left {
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+
+    .navbar h1 {
+      font-size: 22px;
+      color: #1a1a1a;
+      font-weight: bold;
+      margin: 0;
+    }
+
+    .navbar h1 span {
+      color: #5038ed;
+    }
+
+    .navbar p {
+      color: #555;
+      font-size: 15px;
+      margin-left: 15px;
+    }
+
+    .navbar-right {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+    }
+
+    .navbar button {
+      background-color: white;
+      color: #5038ed;
+      border: 1px solid #ccc;
+      border-radius: 6px;
+      padding: 8px 16px;
+      cursor: pointer;
+      transition: 0.3s;
+      font-weight: 500;
+    }
+
+    .navbar button:hover {
+      background-color: #5038ed;
+      color: white;
+    }
+
+    /* Dashboard content */
+    .container {
+      padding: 30px 60px;
+    }
+
+    h2 {
+      color: #222;
+      margin-bottom: 15px;
+    }
+
+    /* Profile card */
+    .profile-card {
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 25px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+      margin-bottom: 40px;
+    }
+
+    .profile-left {
+      display: flex;
+      align-items: center;
+      gap: 20px;
+    }
+
+    .pdf-box {
+      width: 80px;
+      height: 80px;
+      background-color: #f1f1f1;
+      border-radius: 12px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      font-weight: 500;
+      color: #444;
+      box-shadow: 0 2px 6px rgba(0,0,0,0.05);
+    }
+
+    .profile-info h3 {
+      margin: 0;
+      color: #111;
+      font-size: 20px;
+    }
+
+    .profile-info p {
+      margin: 4px 0;
+      color: #555;
+      font-size: 14px;
+    }
+
+    .skills {
+      color: #666;
+      font-size: 14px;
+      margin-top: 5px;
+    }
+
+    .buttons {
+      display: flex;
+      gap: 10px;
+    }
+
+    .btn-primary {
+      background-color: #5038ed;
+      color: white;
+      border: none;
+      padding: 10px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-primary:hover {
+      background-color: #3622c4;
+    }
+
+    .btn-outline {
+      background-color: white;
+      border: 1px solid #ccc;
+      padding: 10px 18px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-outline:hover {
+      background-color: #f1f1f1;
+    }
+
+    /* Test History */
+    .test-history, .quick-actions {
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 25px;
+      margin-bottom: 30px;
+    }
+
+    .test-item {
+      background-color: #fafafa;
+      padding: 20px;
+      border-radius: 10px;
+      display: flex;
+      justify-content: space-between;
+      align-items: center;
+      margin-bottom: 20px;
+    }
+
+    .test-item p {
+      margin: 5px 0;
+      color: #333;
+      font-size: 15px;
+    }
+
+    .btn-small {
+      background-color: white;
+      border: 1px solid #ccc;
+      padding: 7px 14px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .btn-small:hover {
+      background-color: #f1f1f1;
+    }
+
+    .see-history {
+      background-color: #111;
+      color: white;
+      border: none;
+      padding: 10px 20px;
+      border-radius: 6px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .see-history:hover {
+      background-color: #333;
+    }
+
+    /* Quick Actions */
+    .quick-actions button {
+      width: 100%;
+      padding: 14px;
+      border-radius: 6px;
+      font-size: 15px;
+      font-weight: 500;
+      border: none;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    .start-btn {
+      background-color: #5038ed;
+      color: white;
+      margin-bottom: 10px;
+    }
+
+    .start-btn:hover {
+      background-color: #3622c4;
+    }
+
+    .view-btn {
+      background-color: #f8f8f8;
+      color: #333;
+      border: 1px solid #ccc;
+    }
+
+    .view-btn:hover {
+      background-color: #f1f1f1;
+    }
+
+    /* Knowledge Indicator */
+    .knowledge-card {
+      background-color: #fff;
+      border-radius: 12px;
+      box-shadow: 0 2px 8px rgba(0,0,0,0.08);
+      padding: 24px;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      margin-bottom: 30px;
+    }
+
+    .knowledge-wrap {
+      display: flex;
+      flex-direction: column;
+      align-items: center;
+      gap: 8px;
+    }
+
+    .knowledge-circle {
+      width: 80px;
+      height: 80px;
+      border-radius: 50%;
+      display: flex;
+      align-items: center;
+      justify-content: center;
+      color: #fff;
+      font-weight: 700;
+      letter-spacing: 0.3px;
+      transition: all .4s ease;
+      box-shadow: inset 0 0 0 4px rgba(255,255,255,0.25), 0 8px 16px rgba(0,0,0,0.08);
+    }
+
+    .knowledge-label {
+      color: #333;
+      font-weight: 600;
+      font-size: 14px;
+    }
+
+    @media (max-width: 768px) {
+      .container {
+        padding: 20px;
+      }
+
+      .profile-card {
+        flex-direction: column;
+        text-align: center;
+      }
+
+      .profile-left {
+        flex-direction: column;
+      }
+
+      .buttons {
+        flex-direction: column;
+      }
+
+      .navbar {
+        flex-direction: column;
+        gap: 10px;
+      }
+
+      .navbar-right {
+        flex-direction: column;
+        width: 100%;
+        align-items: flex-end;
+      }
+    }
+  </style>
+</head>
+<body>
+
+  <!-- Navbar -->
+  <div class="navbar">
+    <div class="navbar-left">
+      <h1><span>AI Internship</span> Portal</h1>
+      <p id="welcomeText">Welcome, Candidate</p>
+    </div>
+    <div class="navbar-right">
+      <button id="accountSettings">Account Settings</button>
+      <button id="themeToggle">Dark Mode</button>
+      <button id="logoutBtn">Logout</button>
+    </div>
+  </div>
+
+  <!-- Main Content -->
+  <div class="container">
+    <h2>Dashboard</h2>
+    <div class="knowledge-card" aria-label="Knowledge level indicator">
+      <div class="knowledge-wrap">
+        <div id="knowledgeCircle" class="knowledge-circle">0%</div>
+        <div id="knowledgeLabel" class="knowledge-label">Low</div>
+      </div>
+    </div>
+    <div class="profile-card">
+      <div class="profile-left">
+        <div class="pdf-box">PDF</div>
+        <div class="profile-info">
+          <h3 id="candidateName">Candidate Name</h3>
+          <p id="candidateEmail">Email: </p>
+          <p id="candidateLocation">Location: </p>
+          <p class="skills" id="extractedSkills"></p>
+        </div>
+      </div>
+      <div class="buttons">
+        <button id="viewResume" class="btn-primary">View Resume</button>
+        <button id="takeTest" class="btn-outline">Take Skill Test</button>
+      </div>
+    </div>
+
+    <h2>Profile Completion</h2>
+    <div class="test-history">
+      <div>
+        <p id="profileCompletionText"></p>
+        <div style="background:#eee;border-radius:8px;height:14px;overflow:hidden;">
+          <div id="profileCompletionBar" style="height:14px;background:#5038ed;width:0%;transition:width .6s ease"></div>
+        </div>
+      </div>
+    </div>
+
+    <h2>Test History</h2>
+    <div class="test-history">
+      <div class="test-item">
+        <div>
+          <p><strong>Latest Score:</strong> <span id="latestScore">-</span></p>
+          <p id="latestDate">-</p>
+        </div>
+        <button class="btn-small">View</button>
+      </div>
+      <p id="historySummary"></p>
+      <div style="max-width:360px;margin-top:10px">
+        <canvas id="scoreDonut"></canvas>
+      </div>
+      <button class="see-history" id="seeHistoryBtn">See All History</button>
+    </div>
+
+    <h2>Skill Gap Suggestions</h2>
+    <div class="test-history">
+      <p id="gapText">No profile skills found. Upload your resume from Profile.</p>
+      <ul id="gapList"></ul>
+    </div>
+
+    <h2>Learning Recommendations</h2>
+    <div class="test-history" id="learningBox">
+      <ul id="learningList"></ul>
+    </div>
+
+    <h2>Top Companies for You</h2>
+    <div class="test-history" id="companies"></div>
+
+    <h2>Quick Actions</h2>
+    <div class="quick-actions">
+      <button id="startTest" class="start-btn">Start Test</button>
+      <button class="view-btn" id="viewHistoryBtn">View History</button>
+      <button class="view-btn" id="leaderboardBtn">Leaderboard</button>
+      <button class="view-btn" id="aboutBtn">About</button>
+      <button class="view-btn" id="adminBtn">Admin</button>
+    </div>
+  </div>
+
+  <script>
+    // Load profile data from localStorage
+    const profile = JSON.parse(localStorage.getItem("profile"));
+    const resumeURL = localStorage.getItem("resumeURL");
+
+    if (profile) {
+      document.getElementById("candidateName").textContent = profile.firstName + " " + profile.lastName;
+      document.getElementById("candidateEmail").textContent = "Email: " + profile.email;
+      document.getElementById("candidateLocation").textContent = "Location: " + profile.location;
+      document.getElementById("welcomeText").textContent = "Welcome, " + profile.firstName + "!";
+      const skills = (profile.extractedSkills || []).join(', ');
+      document.getElementById("extractedSkills").textContent = skills ? ("Skills: " + skills) : "";
+    }
+
+    // View Resume
+    document.getElementById("viewResume").addEventListener("click", function () {
+      const profile = JSON.parse(localStorage.getItem("profile"));
+      if (profile && profile.resumeData) {
+        const newWindow = window.open();
+        newWindow.document.write(`
+          <title>${profile.resumeName}</title>
+          <iframe src="${profile.resumeData}" width="100%" height="100%" style="border:none;"></iframe>
+        `);
+      } else {
+        alert("No resume found. Please upload one in your profile.");
+      }
+    });
+
+    // Go to Test Page
+    document.getElementById("takeTest").addEventListener("click", function () {
+      window.location.href = "test.html";
+    });
+
+    document.getElementById("startTest").addEventListener("click", function () {
+      window.location.href = "test.html";
+    });
+
+    // Account Settings redirects to profile
+    document.getElementById("accountSettings").addEventListener("click", function () {
+      window.location.href = "profile.html";
+    });
+
+    // Logout redirects to login
+    document.getElementById("logoutBtn").addEventListener("click", function () {
+      window.location.href = "login.html";
+    });
+
+    // History navigation
+    function goHistory(){ window.location.href = "history.html"; }
+    document.getElementById("viewHistoryBtn").addEventListener("click", goHistory);
+    document.getElementById("seeHistoryBtn").addEventListener("click", goHistory);
+    document.getElementById("leaderboardBtn").addEventListener("click", ()=> window.location.href = "leaderboard.html");
+    document.getElementById("aboutBtn").addEventListener("click", ()=> window.location.href = "about.html");
+    document.getElementById("adminBtn").addEventListener("click", ()=> window.location.href = "admin.html");
+
+    // Theme toggle
+    const themeBtn = document.getElementById('themeToggle');
+    const savedTheme = localStorage.getItem('theme') || 'light';
+    if(savedTheme === 'dark'){ document.documentElement.style.filter = 'invert(1) hue-rotate(180deg)'; themeBtn.textContent = 'Light Mode'; }
+    themeBtn.addEventListener('click', ()=>{
+      const isDark = document.documentElement.style.filter;
+      if(isDark){
+        document.documentElement.style.filter = '';
+        localStorage.setItem('theme','light');
+        themeBtn.textContent = 'Dark Mode';
+      } else {
+        document.documentElement.style.filter = 'invert(1) hue-rotate(180deg)';
+        localStorage.setItem('theme','dark');
+        themeBtn.textContent = 'Light Mode';
+      }
+    });
+
+    // Profile completion
+    const completion = parseInt(localStorage.getItem('profileCompletion') || '0', 10);
+    document.getElementById('profileCompletionText').textContent = `Profile ${isNaN(completion)?0:completion}% complete`;
+    document.getElementById('profileCompletionBar').style.width = (isNaN(completion)?0:completion) + '%';
+
+    // Knowledge indicator helpers
+    function updateKnowledgeIndicator(pct){
+      const circle = document.getElementById('knowledgeCircle');
+      const label = document.getElementById('knowledgeLabel');
+      const size = 60 + Math.max(0, Math.min(100, pct)); // 60px (low) -> 160px (high)
+      circle.style.width = size + 'px';
+      circle.style.height = size + 'px';
+      let color = '#27ae60', text = 'High';
+      if(pct < 40){ color = '#e84d4d'; text = 'Low'; }
+      else if(pct < 70){ color = '#f39c12'; text = 'Medium'; }
+      circle.style.backgroundColor = color;
+      circle.textContent = (isNaN(pct)?0:pct) + '%';
+      label.textContent = text;
+    }
+
+    // Test history analytics + donut
+    const history = JSON.parse(localStorage.getItem('testHistory')) || [];
+    const knowledgePct = history.length ? Math.round(history.reduce((a,b)=>a+b.percentage,0)/history.length) : 0;
+    updateKnowledgeIndicator(knowledgePct);
+    const summaryEl = document.getElementById('historySummary');
+    const latestScoreEl = document.getElementById('latestScore');
+    const latestDateEl = document.getElementById('latestDate');
+    if(history.length){
+      const arr = [...history];
+      const last = arr[arr.length - 1];
+      latestScoreEl.textContent = last.percentage + '%';
+      latestDateEl.textContent = last.date;
+      const best = Math.max(...arr.map(i=>i.percentage));
+      const avg = Math.round(arr.reduce((a,b)=>a+b.percentage,0)/arr.length);
+      summaryEl.textContent = `Attempts: ${arr.length} | Best: ${best}% | Average: ${avg}%`;
+      const ctx = document.getElementById('scoreDonut').getContext('2d');
+      new Chart(ctx, {
+        type: 'doughnut',
+        data: { labels: ['Score','Remaining'], datasets: [{ data: [last.percentage, 100-last.percentage], backgroundColor: ['#5038ed','#e5e5ff'] }] },
+        options: { cutout: '65%', plugins: { legend: { display: false } } }
+      });
+    } else {
+      latestScoreEl.textContent = '-';
+      latestDateEl.textContent = 'No attempts yet';
+      summaryEl.textContent = 'No attempts yet';
+    }
+
+    // Skill gap analysis
+    const gapEl = document.getElementById('gapList');
+    const gapText = document.getElementById('gapText');
+    const mySkills = (profile && profile.extractedSkills) ? profile.extractedSkills.map(s=>s.toLowerCase()) : [];
+    const jobReq = {
+      'TCS': ['c','c++','java','data structures','algorithms','sql'],
+      'Infosys': ['java','python','sql','oops','html','css','javascript'],
+      'Wipro': ['python','data structures','algorithms','sql','oops'],
+      'Google': ['python','java','algorithms','data structures','system design']
+    };
+    function diffSkills(req){ return req.filter(s=>!mySkills.includes(s.toLowerCase())); }
+    const target = 'TCS';
+    const missing = diffSkills(jobReq[target]||[]);
+    if(mySkills.length){
+      gapText.textContent = missing.length ? `To qualify for ${target}, consider learning:` : `Great! You match ${target} basics.`;
+      gapEl.innerHTML = missing.map(m=>`<li>${m}</li>`).join('');
+    }
+
+    // Learning recommendations
+    const learningList = document.getElementById('learningList');
+    const recs = {
+      'python': [
+        { t: 'Python for Everybody (Coursera)', u: 'https://www.coursera.org/specializations/python' },
+        { t: 'Corey Schafer Python (YouTube)', u: 'https://www.youtube.com/playlist?list=PL-osiE80TeTs4UjLw5MM6OjgkjFeUxCYH' }
+      ],
+      'javascript': [
+        { t: 'JavaScript FreeCodeCamp (YouTube)', u: 'https://www.youtube.com/watch?v=PkZNo7MFNFg' },
+        { t: 'Eloquent JavaScript (Book)', u: 'https://eloquentjavascript.net/' }
+      ],
+      'data structures': [
+        { t: 'DSA by Kunal Kushwaha (YouTube)', u: 'https://www.youtube.com/playlist?list=PL9gnSGHSqcnr_DxHsP7AW9ftq0AtAyYqJ' },
+        { t: 'NPTEL DSA', u: 'https://nptel.ac.in/courses/106/102/106102064/' }
+      ],
+      'algorithms': [
+        { t: 'Algorithms Princeton (Coursera)', u: 'https://www.coursera.org/specializations/algorithms' }
+      ],
+      'sql': [
+        { t: 'SQL (Khan Academy)', u: 'https://www.khanacademy.org/computing/computer-programming/sql' },
+        { t: 'Mode SQL Tutorial', u: 'https://mode.com/sql-tutorial/' }
+      ],
+      'html': [ { t: 'MDN HTML', u: 'https://developer.mozilla.org/en-US/docs/Web/HTML' } ],
+      'css': [ { t: 'MDN CSS', u: 'https://developer.mozilla.org/en-US/docs/Web/CSS' } ]
+    };
+    function addRecs(keys){
+      const set = new Set();
+      keys.forEach(k=>{
+        (recs[k]||[]).forEach(r=> set.add(JSON.stringify(r)));
+      });
+      learningList.innerHTML = Array.from(set).slice(0,6).map(s=>{
+        const r = JSON.parse(s); return `<li><a href="${r.u}" target="_blank">${r.t}</a></li>`;
+      }).join('');
+    }
+    const lowScoreKeys = (history.length && (Math.round(history.reduce((a,b)=>a+b.percentage,0)/history.length) < 60)) ? ['data structures','algorithms'] : [];
+    const missingKeys = missing || [];
+    const skillKeys = mySkills.includes('python') ? ['python'] : [];
+    addRecs([...missingKeys, ...lowScoreKeys, ...skillKeys]);
+
+    // Company suggestions (Chennai & Coimbatore) based on score tiers
+    const companiesData = [
+      { name: 'Google', city: 'Chennai', tier: 1 },
+      { name: 'Amazon', city: 'Chennai', tier: 1 },
+      { name: 'Microsoft', city: 'Chennai', tier: 1 },
+      { name: 'Zoho', city: 'Chennai', tier: 2 },
+      { name: 'Freshworks', city: 'Chennai', tier: 2 },
+      { name: 'TCS', city: 'Coimbatore', tier: 2 },
+      { name: 'Infosys', city: 'Coimbatore', tier: 2 },
+      { name: 'Cognizant', city: 'Coimbatore', tier: 2 },
+      { name: 'Kissflow', city: 'Chennai', tier: 3 },
+      { name: 'Chargebee', city: 'Chennai', tier: 3 },
+      { name: 'Startup Coimbatore A', city: 'Coimbatore', tier: 3 },
+      { name: 'Startup Coimbatore B', city: 'Coimbatore', tier: 3 }
+    ];
+    const applied = JSON.parse(localStorage.getItem('appliedCompanies')||'{}');
+    const compWrap = document.getElementById('companies');
+    function computeLatestScore(){
+      const h = JSON.parse(localStorage.getItem('testHistory')||'[]');
+      if(!h.length) return 0;
+      return h[h.length-1].percentage || 0;
+    }
+    function tierForScore(p){
+      if(p >= 95) return 1; // Top
+      if(p >= 70) return 2; // Second
+      return 3;             // Third
+    }
+    function renderCompanies(){
+      const latest = computeLatestScore();
+      const tier = tierForScore(latest);
+      const filtered = companiesData.filter(c=> (c.city==='Chennai' || c.city==='Coimbatore') && c.tier===tier);
+      const msg = (tier===1) ? 'Top companies for your score' : (tier===2) ? 'Suggested companies to match your level' : 'You can improve your skill';
+      compWrap.innerHTML = `<p style="margin:6px 0 16px 0;color:#555;"><strong>${msg}</strong> (Latest score: ${latest}%)</p>` +
+        filtered.map(c=>{
+          const key = `${c.name} (${c.city})`;
+          const isApplied = applied[key];
+          const label = isApplied ? 'Applied ✅' : 'Apply Now';
+          const disabled = isApplied ? 'disabled' : '';
+          return `<div class="test-item"><div><p><strong>${c.name}</strong> <span style="color:#666">• ${c.city}</span></p><p style="font-size:13px;color:#777;">Tier ${c.tier}</p></div><button class="btn-small apply" data-company="${key}" ${disabled}>${label}</button></div>`;
+        }).join('');
+    }
+    renderCompanies();
+    compWrap.addEventListener('click', async (e)=>{
+      if(e.target.classList.contains('apply')){
+        const c = e.target.getAttribute('data-company');
+        // Try backend first if token exists
+        try{ if(window.api){ await window.api.apply(c); } }catch(_){}
+        applied[c] = true; localStorage.setItem('appliedCompanies', JSON.stringify(applied));
+        e.target.textContent = 'Applied ✅'; e.target.disabled = true;
+        if(window.emailjs){
+          try{ await window.emailjs.send('service_id','template_id',{ company: c, to_email: (profile&&profile.email)||'' }); }catch(err){}
+        }
+        alert(`Your application to ${c} has been recorded.`);
+      }
+    });
+  </script>
+  
+  <div id="chatbot" style="position:fixed; right:20px; bottom:20px;">
+    <div id="chatWindow" style="display:none; width:320px; height:380px; background:#fff; border:1px solid #ccc; border-radius:10px; box-shadow:0 4px 12px rgba(0,0,0,0.1); overflow:hidden;">
+      <div style="background:#5038ed; color:#fff; padding:10px; font-weight:600;">AI Assistant</div>
+      <div id="chatBody" style="height:280px; padding:10px; overflow:auto; font-size:14px;"></div>
+      <div style="display:flex; gap:6px; padding:8px;">
+        <input id="chatInput" type="text" placeholder="Ask about internships..." style="flex:1; padding:8px; border:1px solid #ddd; border-radius:6px;">
+        <button id="chatSend" class="btn-small" style="border:1px solid #ccc;">Send</button>
+      </div>
+    </div>
+    <button id="chatToggle" class="btn-primary" style="border-radius:50%; width:56px; height:56px;">💬</button>
+  </div>
+  <script>
+    const chatToggle = document.getElementById('chatToggle');
+    const chatWindow = document.getElementById('chatWindow');
+    const chatBody = document.getElementById('chatBody');
+    const chatInput = document.getElementById('chatInput');
+    const chatSend = document.getElementById('chatSend');
+    chatToggle.addEventListener('click', ()=>{
+      chatWindow.style.display = chatWindow.style.display === 'none' ? 'block' : 'none';
+    });
+    function reply(text){
+      const div = document.createElement('div'); div.textContent = text; div.style.margin='6px 0'; chatBody.appendChild(div); chatBody.scrollTop = chatBody.scrollHeight;
+    }
+    function answer(q){
+      const t = q.toLowerCase();
+      if(t.includes('wipro')) return 'Focus on Python, DSA, SQL. Practice behavioral questions. Review system design basics for advanced roles.';
+      if(t.includes('tcs')) return 'Prepare for aptitude, reasoning, and basics of C/Java, SQL, and OOPs. Practice previous NQT papers.';
+      if(t.includes('ai') || t.includes('intern')) return 'Top skills: Python, ML, statistics, SQL, data structures, version control. Build small ML projects.';
+      if(t.includes('resume')) return 'Keep it one page, highlight projects and measurable outcomes, include GitHub links.';
+      return 'Try asking: "How do I prepare for an interview in Wipro?" or "What are the top skills for AI internships?"';
+    }
+    chatSend.addEventListener('click', ()=>{
+      const q = chatInput.value.trim(); if(!q) return; reply('You: '+q); reply('Bot: '+answer(q)); chatInput.value='';
+    });
+    chatInput.addEventListener('keypress', (e)=>{ if(e.key==='Enter'){ chatSend.click(); } });
+  </script>
+</body>
+</html>

@@ -1,0 +1,178 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Test Result - Internship Portal</title>
+  <script src="https://cdn.jsdelivr.net/npm/chart.js"></script>
+  <style>
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f4f7fc;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .result-container {
+      background: white;
+      padding: 40px 50px;
+      border-radius: 15px;
+      text-align: center;
+      width: 550px;
+      box-shadow: 0 6px 20px rgba(0,0,0,0.1);
+      animation: fadeIn 0.8s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      color: #004aad;
+      margin-bottom: 15px;
+    }
+
+    .score {
+      font-size: 22px;
+      font-weight: bold;
+      color: #00b894;
+    }
+
+    .message {
+      font-size: 16px;
+      margin: 10px 0;
+      line-height: 1.5;
+    }
+
+    .chart-container {
+      margin-top: 25px;
+      width: 100%;
+      height: 250px;
+    }
+
+    .company-list {
+      margin-top: 20px;
+      text-align: left;
+    }
+
+    .company-list a {
+      display: block;
+      text-decoration: none;
+      color: #004aad;
+      margin: 5px 0;
+    }
+
+    .btn {
+      background-color: #004aad;
+      color: white;
+      padding: 12px 20px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 25px;
+    }
+  </style>
+</head>
+<body>
+  <div class="result-container">
+    <h2>Test Result</h2>
+    <p class="score" id="scoreDisplay"></p>
+    <p class="message" id="message"></p>
+
+    <div class="chart-container">
+      <canvas id="scoreChart"></canvas>
+    </div>
+
+    <div class="company-list" id="companyList"></div>
+    <button class="btn" onclick="goToDashboard()">Finish Review</button>
+  </div>
+
+  <script>
+    // Get test result from local storage
+    const result = JSON.parse(localStorage.getItem("testResult"));
+    const score = result?.score || 0;
+    const total = result?.total || 10;
+    const percentage = (score / total) * 100;
+
+    // Display score
+    document.getElementById("scoreDisplay").textContent = `You scored ${score} out of ${total} (${percentage.toFixed(1)}%)`;
+
+    // Define messages and companies based on score
+    let message = "";
+    let companies = [];
+    let barColor = "#00b894";
+
+    if (percentage >= 80) {
+      message = "🌟 Excellent! you can able to apply the internship 😄";
+      companies = ["Google", "Microsoft", "Amazon"];
+      barColor = "#00b894";
+    } else if (percentage >= 50) {
+      message = "💪 Good! you want to pactice 🔥";
+      companies = ["Zoho", "TCS", "Cognizant"];
+      barColor = "#f1c40f";
+    } else {
+      message = "🚀 Keep trying! make a test 💫";
+      companies = ["Internshala", "Scaler", "Upgrad"];
+      barColor = "#e74c3c";
+    }
+
+    document.getElementById("message").textContent = message;
+
+    // Company links
+    const list = document.getElementById("companyList");
+    companies.forEach(c => {
+      const link = document.createElement("a");
+      link.href = "#";
+      link.textContent = `Apply at ${c}`;
+      list.appendChild(link);
+    });
+
+    // === Chart.js Bar Chart ===
+    const ctx = document.getElementById("scoreChart").getContext("2d");
+    new Chart(ctx, {
+      type: "bar",
+      data: {
+        labels: ["Your Score", "Minimum for Internship (50%)", "Top Level (80%)"],
+        datasets: [{
+          label: "Performance Chart",
+          data: [percentage, 50, 80],
+          backgroundColor: [barColor, "#dcdde1", "#dcdde1"],
+          borderRadius: 8
+        }]
+      },
+      options: {
+        responsive: true,
+        scales: {
+          y: {
+            beginAtZero: true,
+            max: 100,
+            title: {
+              display: true,
+              text: "Percentage (%)"
+            }
+          }
+        },
+        plugins: {
+          legend: { display: false },
+          tooltip: {
+            callbacks: {
+              label: (context) => `${context.parsed.y}%`
+            }
+          }
+        },
+        animation: {
+          duration: 1200,
+          easing: 'easeOutBounce'
+        }
+      }
+    });
+
+    function goToDashboard() {
+      window.location.href = "dashbord.html";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,83 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>All Test History</title>
+  <style>
+    body {
+      background-color: #001f3f;
+      color: white;
+      font-family: Arial, sans-serif;
+      padding: 30px;
+    }
+    table {
+      width: 100%;
+      border-collapse: collapse;
+      margin-top: 20px;
+    }
+    th, td {
+      border: 1px solid white;
+      padding: 10px;
+      text-align: center;
+    }
+    th {
+      background-color: #012a63;
+    }
+    .btn {
+      background-color: #0074D9;
+      border: none;
+      padding: 10px 15px;
+      border-radius: 5px;
+      color: white;
+      cursor: pointer;
+    }
+  </style>
+</head>
+<body>
+  <h1>📜 Full Test History</h1>
+  <p id="summary"></p>
+  <table>
+    <thead>
+      <tr>
+        <th>Date</th>
+        <th>Score</th>
+        <th>Total</th>
+        <th>Percentage</th>
+      </tr>
+    </thead>
+    <tbody id="historyTable"></tbody>
+  </table>
+
+  <button class="btn" onclick="goBack()">⬅️ Back to Dashboard</button>
+
+  <script>
+    const history = JSON.parse(localStorage.getItem("testHistory")) || [];
+    const table = document.getElementById("historyTable");
+    const summary = document.getElementById("summary");
+
+    if (history.length === 0) {
+      table.innerHTML = "<tr><td colspan='4'>No test history found.</td></tr>";
+      summary.textContent = "No attempts yet.";
+    } else {
+      const arr = [...history].reverse();
+      const best = Math.max(...arr.map(i => i.percentage));
+      const avg = (arr.reduce((a, b) => a + b.percentage, 0) / arr.length).toFixed(1);
+      summary.textContent = `Attempts: ${arr.length} | Best: ${best}% | Average: ${avg}%`;
+      arr.forEach(item => {
+        table.innerHTML += `
+          <tr>
+            <td>${item.date}</td>
+            <td>${item.score}</td>
+            <td>${item.total}</td>
+            <td>${item.percentage}%</td>
+          </tr>
+        `;
+      });
+    }
+
+    function goBack() {
+      window.location.href = "dashbord.html";
+    }
+  </script>
+</body>
+</html>

@@ -1,0 +1,313 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0" />
+  <title>Create Profile - Internship Portal</title>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.14.305/pdf.min.js"></script>
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/pdf.js/2.14.305/pdf.worker.min.js"></script>
+  <script src="api.js"></script>
+
+  <style>
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background-color: #f5f7fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .profile-container {
+      background: #ffffff;
+      padding: 40px 45px;
+      width: 420px;
+      border-radius: 15px;
+      box-shadow: 0 5px 25px rgba(0, 0, 0, 0.08);
+      text-align: center;
+      animation: fadeIn 0.8s ease-in-out;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(20px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      font-size: 26px;
+      margin-bottom: 8px;
+      color: #004aad;
+    }
+
+    p {
+      color: #666;
+      font-size: 14px;
+      margin-bottom: 25px;
+    }
+
+    form {
+      display: flex;
+      flex-direction: column;
+      gap: 12px;
+      text-align: left;
+    }
+
+    label {
+      font-weight: 600;
+      color: #333;
+      font-size: 14px;
+    }
+
+    input, select {
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      font-size: 14px;
+      width: 100%;
+      transition: 0.3s;
+    }
+
+    input:focus, select:focus {
+      border-color: #004aad;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.15);
+    }
+
+    .password-wrapper {
+      position: relative;
+    }
+
+    .eye-icon {
+      position: absolute;
+      right: 12px;
+      top: 50%;
+      transform: translateY(-50%);
+      cursor: pointer;
+      color: #888;
+    }
+
+    button {
+      padding: 12px;
+      background-color: #004aad;
+      color: white;
+      font-size: 15px;
+      border: none;
+      border-radius: 8px;
+      cursor: pointer;
+      margin-top: 10px;
+      transition: 0.3s ease;
+      font-weight: 600;
+    }
+
+    button:hover {
+      background-color: #00337a;
+    }
+
+    .file-input {
+      border: 1px dashed #004aad;
+      background-color: #f9fbff;
+      padding: 10px;
+      cursor: pointer;
+    }
+
+    .error {
+      color: red;
+      font-size: 13px;
+      margin-top: -8px;
+      margin-bottom: 5px;
+      display: none;
+    }
+
+    @media (max-width: 480px) {
+      .profile-container {
+        width: 90%;
+        padding: 25px;
+      }
+    }
+  </style>
+</head>
+<body>
+  <div class="profile-container">
+    <h2>Create Your Profile</h2>
+    <p>Complete your details to personalize your internship experience</p>
+
+    <form id="profileForm">
+      <label for="firstName">First Name</label>
+      <input type="text" id="firstName" placeholder="Enter first name" required />
+
+      <label for="lastName">Last Name</label>
+      <input type="text" id="lastName" placeholder="Enter last name" required />
+
+      <label for="mobile">Mobile Number</label>
+      <input type="tel" id="mobile" placeholder="Enter mobile number" required />
+
+      <label for="email">Email</label>
+      <input type="email" id="email" placeholder="Enter email" required />
+
+      <label for="password">Password</label>
+      <div class="password-wrapper">
+        <input type="password" id="password" placeholder="Enter password" required />
+        <span class="eye-icon" id="togglePassword">👁️</span>
+      </div>
+      <div style="margin:6px 0 4px;">
+        <div style="background:#eee;border-radius:8px;height:8px;overflow:hidden;">
+          <div id="strengthBar" style="height:8px;width:0%;background:#e74c3c;transition:width .3s ease, background .3s ease;"></div>
+        </div>
+        <small id="strengthText" style="color:#666;">Password strength: -</small>
+      </div>
+      <p class="error" id="passwordError">
+        Password must be at least 8 characters long, contain an uppercase letter, number, and special character.
+      </p>
+
+      <label for="location">Location (Tamil Nadu District)</label>
+      <select id="location" required>
+        <option value="">Select your district</option>
+      </select>
+
+      <label for="resume">Upload Resume (PDF)</label>
+      <input type="file" id="resume" accept=".pdf,.png,.jpg,.jpeg" class="file-input" required />
+
+      <button type="submit">Save Profile</button>
+    </form>
+  </div>
+
+  <script>
+  // ==== PASSWORD SHOW/HIDE ====
+  const togglePassword = document.getElementById("togglePassword");
+  const passwordInput = document.getElementById("password");
+  togglePassword.addEventListener("click", () => {
+    const type = passwordInput.getAttribute("type") === "password" ? "text" : "password";
+    passwordInput.setAttribute("type", type);
+    togglePassword.textContent = type === "password" ? "👁️" : "🙈";
+  });
+
+  // ==== PASSWORD STRENGTH METER ====
+  const strengthBar = document.getElementById('strengthBar');
+  const strengthText = document.getElementById('strengthText');
+  function computeStrength(val){
+    let score = 0;
+    if(val.length >= 8) score++;
+    if(/[A-Z]/.test(val)) score++;
+    if(/[0-9]/.test(val)) score++;
+    if(/[@$!%*?&]/.test(val)) score++;
+    return score; // 0..4
+  }
+  function renderStrength(score){
+    const pct = [0, 25, 50, 75, 100][score];
+    const colors = ['#e74c3c','#e67e22','#f1c40f','#2ecc71','#27ae60'];
+    const labels = ['Very Weak','Weak','Fair','Good','Strong'];
+    strengthBar.style.width = pct + '%';
+    strengthBar.style.background = colors[score];
+    strengthText.textContent = 'Password strength: ' + labels[score];
+  }
+  passwordInput.addEventListener('input', ()=>{ renderStrength(computeStrength(passwordInput.value)); });
+
+  // ==== LOAD TAMIL NADU DISTRICTS ====
+  const districts = [
+    "Ariyalur","Chengalpattu","Chennai","Coimbatore","Cuddalore","Dharmapuri",
+    "Dindigul","Erode","Kallakurichi","Kancheepuram","Karur","Krishnagiri",
+    "Madurai","Mayiladuthurai","Nagapattinam","Namakkal","Nilgiris","Perambalur",
+    "Pudukkottai","Ramanathapuram","Ranipet","Salem","Sivagangai","Tenkasi",
+    "Thanjavur","Theni","Thoothukudi","Tiruchirappalli","Tirunelveli","Tirupathur",
+    "Tiruppur","Tiruvallur","Tiruvannamalai","Tiruvarur","Vellore","Viluppuram","Virudhunagar"
+  ];
+  const locationSelect = document.getElementById("location");
+  districts.forEach(d => {
+    const option = document.createElement("option");
+    option.value = d;
+    option.textContent = d;
+    locationSelect.appendChild(option);
+  });
+
+  // ==== FORM VALIDATION & SAVE ====
+  document.getElementById("profileForm").addEventListener("submit", async function (e) {
+    e.preventDefault();
+
+    const password = passwordInput.value.trim();
+    const passwordError = document.getElementById("passwordError");
+    const regex = /^(?=.*[A-Z])(?=.*\d)(?=.*[@$!%*?&])[A-Za-z\d@$!%*?&]{8,}$/;
+
+    if (!regex.test(password)) {
+      passwordError.style.display = "block";
+      return;
+    } else {
+      passwordError.style.display = "none";
+    }
+
+    const file = document.getElementById("resume").files[0];
+    if (!file) {
+      alert("Please upload your resume.");
+      return;
+    }
+
+    const reader = new FileReader();
+    reader.onload = async function (event) {
+      const fileDataURL = event.target.result;
+
+      let extractedSkills = [];
+      const skillDict = [
+        "python","java","c","c++","javascript","react","reactjs","node","node.js","express","html","css","sql","mysql","mongodb","firebase","django","flask","spring","machine learning","ml","deep learning","nlp","data structures","algorithms","git","github","typescript","angular","vue","docker","kubernetes","aws","azure","gcp","pandas","numpy","opencv","tensorflow","pytorch","power bi","excel"
+      ];
+
+      if (file.type === "application/pdf") {
+        try {
+          const doc = await pdfjsLib.getDocument({ url: fileDataURL }).promise;
+          let text = "";
+          for (let i = 1; i <= doc.numPages; i++) {
+            const page = await doc.getPage(i);
+            const content = await page.getTextContent();
+            text += content.items.map(it => it.str).join(" ") + " ";
+          }
+          const lower = text.toLowerCase();
+          extractedSkills = Array.from(new Set(skillDict.filter(s => lower.includes(s))));
+        } catch (err) {
+          extractedSkills = [];
+        }
+      }
+
+      const profileData = {
+        firstName: document.getElementById("firstName").value.trim(),
+        lastName: document.getElementById("lastName").value.trim(),
+        mobile: document.getElementById("mobile").value.trim(),
+        email: document.getElementById("email").value.trim(),
+        password: password,
+        location: locationSelect.value,
+        resumeData: fileDataURL,
+        resumeName: file.name,
+        extractedSkills: extractedSkills
+      };
+
+      const fields = [profileData.firstName, profileData.lastName, profileData.mobile, profileData.email, profileData.password, profileData.location, profileData.resumeData];
+      const completion = Math.round((fields.filter(Boolean).length / fields.length) * 100);
+
+      try {
+        if (window.api) {
+          // Register user (if not already existing it will succeed; else fallback silently)
+          try { await window.api.register({ firstName: profileData.firstName, lastName: profileData.lastName, email: profileData.email, password: profileData.password }); } catch(_) {}
+          // Update profile fields and resume
+          await window.api.updateMe({ firstName: profileData.firstName, lastName: profileData.lastName, mobile: profileData.mobile, location: profileData.location, extractedSkills: profileData.extractedSkills });
+          await window.api.uploadResumeBase64({ resumeData: profileData.resumeData, resumeName: profileData.resumeName });
+        }
+      } catch (err) {
+        // ignore, rely on local fallback
+      }
+
+      // Local fallback copy
+      localStorage.setItem("profile", JSON.stringify(profileData));
+      localStorage.setItem("profileCompletion", String(completion));
+      localStorage.setItem("candidateName", profileData.firstName + " " + profileData.lastName);
+      alert("🎉 Profile saved successfully!");
+      window.location.href = "dashbord.html";
+    };
+    reader.readAsDataURL(file);
+  });
+</script>
+
+</body>
+</html>

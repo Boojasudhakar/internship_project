@@ -1,0 +1,307 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Skill Test - Internship Portal</title>
+  <script src="api.js"></script>
+  <style>
+    * { box-sizing: border-box; }
+
+    body {
+      font-family: 'Poppins', sans-serif;
+      background-color: #f5f7fa;
+      margin: 0;
+      padding: 0;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .test-container {
+      background: white;
+      padding: 40px 50px;
+      border-radius: 12px;
+      box-shadow: 0 8px 25px rgba(0, 0, 0, 0.1);
+      width: 700px;
+      text-align: center;
+      animation: fadeIn 0.5s ease;
+    }
+
+    @keyframes fadeIn {
+      from { opacity: 0; transform: translateY(15px); }
+      to { opacity: 1; transform: translateY(0); }
+    }
+
+    h2 {
+      color: #004aad;
+      margin-bottom: 20px;
+    }
+
+    .question {
+      margin-bottom: 20px;
+      font-size: 18px;
+    }
+
+    .options label {
+      display: block;
+      background: #f1f3f6;
+      padding: 10px 15px;
+      border-radius: 8px;
+      margin: 8px 0;
+      cursor: pointer;
+      transition: 0.3s;
+      text-align: left;
+    }
+
+    .options label:hover {
+      background: #dbeafe;
+    }
+
+    .navigation {
+      margin-top: 30px;
+      display: flex;
+      justify-content: space-between;
+    }
+
+    button {
+      background-color: #004aad;
+      color: white;
+      border: none;
+      border-radius: 8px;
+      padding: 12px 25px;
+      font-size: 16px;
+      cursor: pointer;
+      transition: 0.3s;
+    }
+
+    button:hover {
+      background-color: #00347a;
+    }
+
+    #timer {
+      position: fixed;
+      top: 20px;
+      right: 40px;
+      background: #004aad;
+      color: white;
+      padding: 10px 20px;
+      border-radius: 6px;
+      font-size: 16px;
+    }
+  </style>
+</head>
+<body oncontextmenu="return false;">
+  <div id="timer">Time Left: <span id="timeLeft">15:00</span></div>
+
+  <div class="test-container">
+    <h2>Skill Assessment Test</h2>
+    <div id="questionContainer"></div>
+    <div class="navigation">
+      <button id="prevBtn" onclick="prevQuestion()">Previous</button>
+      <button id="nextBtn" onclick="nextQuestion()">Next</button>
+    </div>
+  </div>
+
+  <script>
+    // --- Local fallback Question Pools ---
+    const pools = {
+      web: [
+        { q: "What does HTML stand for?", options: ["Hyperlinks and Text Markup Language", "Home Tool Markup Language", "Hyper Text Markup Language", "Hyper Text Main Language"], answer: 2 },
+        { q: "Which CSS property controls text size?", options: ["font-style", "text-size", "font-size", "text-style"], answer: 2 },
+        { q: "Which HTML tag is used to insert an image?", options: ["<picture>", "<image>", "<img>", "<src>"], answer: 2 },
+        { q: "Which tag is used to create a hyperlink in HTML?", options: ["<link>", "<a>", "<href>", "<hyper>"], answer: 1 },
+        { q: "Which is used to style HTML pages?", options: ["CSS", "Java", "Python", "C++"], answer: 0 }
+      ],
+      javascript: [
+        { q: "Which of the following is a JavaScript framework?", options: ["React", "Laravel", "Django", "Flask"], answer: 0 },
+        { q: "Which method converts JSON to JavaScript object?", options: ["JSON.parse()", "JSON.stringify()", "JSON.convert()", "JSON.read()"], answer: 0 },
+        { q: "Which keyword is used to declare a variable in JavaScript?", options: ["var", "let", "const", "All of the above"], answer: 3 },
+        { q: "What is the output type of typeof null?", options: ["object", "null", "undefined", "boolean"], answer: 0 },
+        { q: "Which array method adds an element to the end?", options: ["push", "pop", "shift", "unshift"], answer: 0 }
+      ],
+      python: [
+        { q: "Which symbol is used for comments in Python?", options: ["//", "/* */", "#", "--"], answer: 2 },
+        { q: "Which library is used for dataframes?", options: ["numpy", "pandas", "matplotlib", "scikit-learn"], answer: 1 },
+        { q: "Which data type is immutable?", options: ["list", "set", "tuple", "dict"], answer: 2 },
+        { q: "What does PEP stand for?", options: ["Python Enhancement Proposal", "Python Execution Protocol", "Package Entry Point", "Performance Enhancement Plan"], answer: 0 },
+        { q: "Which creates a virtual environment?", options: ["pip new", "py -m venv env", "python venv create", "pip venv"], answer: 1 }
+      ],
+      sql: [
+        { q: "What does SQL stand for?", options: ["Structured Query Language", "Strong Question Language", "Stylish Query Language", "Simple Query Language"], answer: 0 },
+        { q: "Which keyword filters rows?", options: ["GROUP BY", "WHERE", "SELECT", "ORDER BY"], answer: 1 },
+        { q: "Which joins return common rows?", options: ["INNER JOIN", "LEFT JOIN", "RIGHT JOIN", "FULL JOIN"], answer: 0 },
+        { q: "Which aggregates values?", options: ["COUNT", "FILTER", "MERGE", "INDEX"], answer: 0 },
+        { q: "What does PK stand for?", options: ["Public Key", "Primary Key", "Partial Key", "Private Key"], answer: 1 }
+      ],
+      dsa: [
+        { q: "Which data structure works on FIFO principle?", options: ["Stack", "Queue", "Tree", "Graph"], answer: 1 },
+        { q: "Which traversal is DFS?", options: ["BFS", "Level-order", "In-order", "Dijkstra"], answer: 2 },
+        { q: "Time complexity of binary search?", options: ["O(n)", "O(log n)", "O(n log n)", "O(1)"], answer: 1 },
+        { q: "Stable sorting algorithm?", options: ["Quick sort", "Heap sort", "Merge sort", "Selection sort"], answer: 2 },
+        { q: "Which uses LIFO?", options: ["Queue", "Stack", "Graph", "Tree"], answer: 1 }
+      ]
+    };
+
+    function mapSkillsToTags(skills){
+      const s = (skills||[]).map(x=>x.toLowerCase());
+      const tags = new Set();
+      if(s.some(k=>["html","css","react","reactjs","angular","vue"].includes(k))) tags.add('web');
+      if(s.some(k=>["javascript","react","reactjs","node","node.js"].includes(k))) tags.add('javascript');
+      if(s.some(k=>["python","pandas","numpy","django","flask"].includes(k))) tags.add('python');
+      if(s.some(k=>["sql","mysql","postgres","mongodb"].includes(k))) tags.add('sql');
+      if(s.some(k=>["data structures","algorithms","dsa"].includes(k))) tags.add('dsa');
+      return Array.from(tags);
+    }
+
+    function buildLocalQuestions(skills){
+      const tags = mapSkillsToTags(skills);
+      let q = [];
+      if(tags.length === 0){
+        q = [...pools.web, ...pools.javascript, ...pools.python, ...pools.sql, ...pools.dsa];
+      } else {
+        tags.forEach(t=> q = q.concat(pools[t] || []));
+      }
+      // shuffle and take up to 15
+      q = q.sort(()=>Math.random()-0.5).slice(0, 15);
+      return q;
+    }
+
+    const profile = JSON.parse(localStorage.getItem('profile'));
+    let questions = [];
+    let currentQuestion = 0;
+    let userAnswers = [];
+    const questionContainer = document.getElementById("questionContainer");
+    const prevBtn = document.getElementById("prevBtn");
+    const nextBtn = document.getElementById("nextBtn");
+
+    // Disable back navigation
+    history.pushState(null, null, location.href);
+    window.onpopstate = () => history.pushState(null, null, location.href);
+
+    // Display question
+    function showQuestion(index) {
+      const q = questions[index];
+      questionContainer.innerHTML = `
+        <div class="question">${index + 1}. ${q.q || q.prompt}</div>
+        <div class="options">
+          ${(q.options || []).map((opt, i) => `
+            <label>
+              <input type="radio" name="question" value="${i}" ${userAnswers[index] === i ? "checked" : ""}>
+              ${opt}
+            </label>
+          `).join('')}
+        </div>
+      `;
+
+      prevBtn.style.display = index === 0 ? "none" : "inline-block";
+      nextBtn.textContent = index === questions.length - 1 ? "Submit" : "Next";
+    }
+
+    // Navigation
+    function nextQuestion() {
+      saveAnswer();
+      if (currentQuestion < questions.length - 1) {
+        currentQuestion++;
+        showQuestion(currentQuestion);
+      } else {
+        submitTest();
+      }
+    }
+
+    function prevQuestion() {
+      saveAnswer();
+      if (currentQuestion > 0) {
+        currentQuestion--;
+        showQuestion(currentQuestion);
+      }
+    }
+
+    function saveAnswer() {
+      const selected = document.querySelector('input[name="question"]:checked');
+      if (selected) userAnswers[currentQuestion] = parseInt(selected.value);
+    }
+
+    // Submit test
+    async function submitTest() {
+      // If questions came from backend, grade via API to avoid exposing answers
+      let score = 0;
+      const total = questions.length;
+      if (questions.length && questions[0] && questions[0].id && window.api) {
+        try {
+          const checks = await Promise.all(questions.map((q, i) => {
+            const selectedIndex = userAnswers[i] == null ? -1 : userAnswers[i];
+            return window.api.answerQuestion({ questionId: q.id, selectedIndex });
+          }));
+          score = checks.reduce((acc, r) => acc + (r && r.correct ? 1 : 0), 0);
+        } catch (_) {
+          // fallback: no score (0) if grading fails
+        }
+      } else {
+        // Local fallback grading
+        questions.forEach((q, i) => { if (userAnswers[i] === q.answer) score++; });
+      }
+      const percentage = Math.round((score / Math.max(1,total)) * 100);
+      // Save last result
+      localStorage.setItem("testResult", JSON.stringify({ score: score, total: total }));
+      // Append to history
+      const history = JSON.parse(localStorage.getItem("testHistory")) || [];
+      history.push({
+        date: new Date().toLocaleString(),
+        score: score,
+        total: total,
+        percentage: percentage
+      });
+      localStorage.setItem("testHistory", JSON.stringify(history));
+      // Try backend persistence if available
+      try {
+        if (window.api) {
+          await window.api.createAttempt({ score, total, percentage, date: new Date().toISOString() });
+        }
+      } catch (_) { /* ignore */ }
+      window.location.href = "result.html";
+    }
+
+    // Timer (15 minutes)
+    let timeLeft = 15 * 60;
+    const timerDisplay = document.getElementById("timeLeft");
+    const timer = setInterval(() => {
+      const min = Math.floor(timeLeft / 60);
+      const sec = timeLeft % 60;
+      timerDisplay.textContent = `${min}:${sec < 10 ? "0" + sec : sec}`;
+      if (timeLeft <= 0) {
+        clearInterval(timer);
+        submitTest();
+      }
+      timeLeft--;
+    }, 1000);
+
+    // Load questions: try backend first, fallback to local pools
+    (async function init(){
+      const skills = profile ? (profile.extractedSkills || []) : [];
+      let loaded = false;
+      if (window.api) {
+        try {
+          const res = await window.api.getQuestions({ skills, limit: 15 });
+          if (res && Array.isArray(res.items) && res.items.length) {
+            questions = res.items.map(it => ({ id: it.id, prompt: it.prompt, options: it.options }));
+            loaded = true;
+          }
+        } catch (_) { /* ignore and fallback */ }
+      }
+      if (!loaded) {
+        const localQs = buildLocalQuestions(skills);
+        questions = localQs.map(x => ({ prompt: x.q, options: x.options, answer: x.answer }));
+      }
+      userAnswers = new Array(questions.length).fill(null);
+      showQuestion(currentQuestion);
+    })();
+
+    // Fullscreen mode
+    document.addEventListener("DOMContentLoaded", () => {
+      if (document.documentElement.requestFullscreen) document.documentElement.requestFullscreen();
+    });
+  </script>
+</body>
+</html>

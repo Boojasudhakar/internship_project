@@ -1,0 +1,83 @@
+/* Peach Theme */
+body {
+  --peach-light: #ffdccd;
+  --peach-main: #ffb5a7;
+  --peach-dark: #e07a5f;
+  --text-dark: #6e3b29;
+}
+
+/* Animated Semi-circle */
+.circle-bg {
+  width: 480px;
+  height: 480px;
+  background: var(--peach-main);
+  border-bottom-left-radius: 300px;
+  border-bottom-right-radius: 300px;
+  position: absolute;
+  top: -170px;
+  left: 50%;
+  transform: translateX(-50%);
+  z-index: -1;
+  animation: float 4s infinite ease-in-out alternate;
+}
+@keyframes float {
+  0% { transform: translate(-50%, 0); }
+  100% { transform: translate(-50%, 15px); }
+}
+
+/* Password Eye */
+.pass-box {
+  position: relative;
+}
+.eye {
+  position: absolute;
+  right: 15px;
+  top: 35%;
+  cursor: pointer;
+  font-size: 18px;
+}
+
+/* Google Login */
+.google-btn {
+  width: 100%;
+  background: white;
+  border: 2px solid #d9b6a6;
+  padding: 12px;
+  border-radius: 8px;
+  font-size: 16px;
+  cursor: pointer;
+  display: flex;
+  align-items: center;
+  justify-content: center;
+  gap: 10px;
+}
+.google-btn img {
+  width: 20px;
+}
+
+/* Loader */
+.loader {
+  border: 3px solid transparent;
+  border-top: 3px solid #fff;
+  border-radius: 50%;
+  width: 18px;
+  height: 18px;
+  display: none;
+  animation: spin 0.7s linear infinite;
+}
+@keyframes spin {
+  100% { transform: rotate(360deg); }
+}
+
+/* Responsive Mobile UI */
+@media (max-width: 480px) {
+  .auth-box {
+    width: 90%;
+    padding: 25px;
+  }
+  .circle-bg {
+    width: 350px;
+    height: 350px;
+    top: -130px;
+  }
+}

@@ -1,0 +1,100 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Admin - Internship & Placement System</title>
+  <style>
+    body { font-family: Poppins, sans-serif; background:#f7f9fc; margin:0; }
+    .wrap { max-width: 1100px; margin: 30px auto; background:#fff; padding: 24px 28px; border-radius:12px; box-shadow:0 6px 18px rgba(0,0,0,.08); }
+    h1 { color:#004aad; margin:0 0 10px; }
+    h2 { color:#111827; margin:20px 0 10px; }
+    table { width:100%; border-collapse: collapse; background:#fff; }
+    th, td { padding:10px 8px; border-bottom:1px solid #eee; text-align:left; font-size:14px; }
+    th { background:#f1f5ff; }
+    .grid { display:grid; grid-template-columns: 1fr 1fr; gap:20px; }
+    .card { background:#fff; border:1px solid #eee; border-radius:10px; padding:16px; box-shadow:0 2px 8px rgba(0,0,0,.04); }
+    .btn { display:inline-block; margin-top:16px; padding:10px 16px; background:#004aad; color:#fff; border:none; border-radius:8px; text-decoration:none; cursor:pointer; }
+    pre { white-space:pre-wrap; word-break:break-word; background:#f9fafb; padding:10px; border-radius:8px; border:1px solid #eee; }
+  </style>
+</head>
+<body>
+  <div class="wrap">
+    <h1>Admin Panel</h1>
+    <p>Local demo admin. In a real app, this would read from your backend DB.</p>
+
+    <div class="grid">
+      <div class="card">
+        <h2>Candidate Profile</h2>
+        <table>
+          <tbody id="profileRows"></tbody>
+        </table>
+        <h3>Extracted Skills</h3>
+        <div id="skills" style="color:#374151;"></div>
+        <h3>Resume (Base64 preview)</h3>
+        <pre id="resumePreview"></pre>
+      </div>
+      <div class="card">
+        <h2>Applied Companies</h2>
+        <table>
+          <thead><tr><th>Company</th><th>Status</th></tr></thead>
+          <tbody id="appliedRows"></tbody>
+        </table>
+        <h2 style="margin-top:16px;">Stats</h2>
+        <div id="stats"></div>
+      </div>
+    </div>
+
+    <div class="card" style="margin-top:20px;">
+      <h2>Test History</h2>
+      <table>
+        <thead><tr><th>Date</th><th>Score</th><th>Total</th><th>%</th></tr></thead>
+        <tbody id="histRows"></tbody>
+      </table>
+    </div>
+
+    <a class="btn" href="dashbord.html">Back to Dashboard</a>
+  </div>
+
+  <script>
+    const prof = JSON.parse(localStorage.getItem('profile'));
+    const hist = JSON.parse(localStorage.getItem('testHistory')) || [];
+    const applied = JSON.parse(localStorage.getItem('appliedCompanies')||'{}');
+
+    // Profile
+    const pr = document.getElementById('profileRows');
+    if(prof){
+      pr.innerHTML = `
+        <tr><th>First Name</th><td>${prof.firstName||''}</td></tr>
+        <tr><th>Last Name</th><td>${prof.lastName||''}</td></tr>
+        <tr><th>Email</th><td>${prof.email||''}</td></tr>
+        <tr><th>Mobile</th><td>${prof.mobile||''}</td></tr>
+        <tr><th>Location</th><td>${prof.location||''}</td></tr>
+      `;
+      document.getElementById('skills').textContent = (prof.extractedSkills||[]).join(', ') || '-';
+      document.getElementById('resumePreview').textContent = (prof.resumeData||'').slice(0,300) + (prof.resumeData? ' ...' : '');
+    } else {
+      pr.innerHTML = '<tr><td colspan=2>No profile found.</td></tr>';
+    }
+
+    // Applied companies
+    const ar = document.getElementById('appliedRows');
+    const entries = Object.keys(applied);
+    if(!entries.length){ ar.innerHTML = '<tr><td colspan=2>No applications.</td></tr>'; }
+    else { ar.innerHTML = entries.map(c=>`<tr><td>${c}</td><td>Applied</td></tr>`).join(''); }
+
+    // Stats
+    const stats = document.getElementById('stats');
+    if(hist.length){
+      const best = Math.max(...hist.map(h=>h.percentage));
+      const avg = Math.round(hist.reduce((a,b)=>a+b.percentage,0)/hist.length);
+      stats.textContent = `Attempts: ${hist.length} | Best: ${best}% | Average: ${avg}%`;
+    } else { stats.textContent = 'No attempts yet.'; }
+
+    // History rows
+    const hr = document.getElementById('histRows');
+    if(!hist.length){ hr.innerHTML = '<tr><td colspan=4>No history.</td></tr>'; }
+    else { hr.innerHTML = hist.map(h=>`<tr><td>${h.date}</td><td>${h.score}</td><td>${h.total}</td><td>${h.percentage}%</td></tr>`).join(''); }
+  </script>
+</body>
+</html>

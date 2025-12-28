@@ -1,0 +1,234 @@
+
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <title>Login - Batch Mates</title>
+  <link rel="stylesheet" href="style.css">
+  <script src="api.js"></script>
+  <style>
+    /* ====== GENERAL STYLES ====== */
+    * {
+      margin: 0;
+      padding: 0;
+      box-sizing: border-box;
+      font-family: "Poppins", sans-serif;
+    }
+
+    body {
+      background-color: #f8f9fa;
+      display: flex;
+      justify-content: center;
+      align-items: center;
+      height: 100vh;
+    }
+
+    .container {
+      background: #ffffff;
+      padding: 40px 45px;
+      border-radius: 15px;
+      box-shadow: 0px 4px 25px rgba(0, 0, 0, 0.1);
+      width: 100%;
+      max-width: 400px;
+      text-align: center;
+    }
+
+    h1 {
+      color: #004aad;
+      font-size: 26px;
+      margin-bottom: 10px;
+      letter-spacing: 0.5px;
+    }
+
+    h2 {
+      color: #333;
+      font-size: 20px;
+      margin-bottom: 25px;
+    }
+
+    label {
+      display: block;
+      text-align: left;
+      margin-bottom: 6px;
+      color: #333;
+      font-weight: 500;
+      font-size: 14px;
+    }
+
+    input {
+      width: 100%;
+      padding: 12px;
+      border-radius: 8px;
+      border: 1px solid #ccc;
+      margin-bottom: 18px;
+      transition: 0.3s;
+      font-size: 14px;
+    }
+
+    input:focus {
+      border-color: #004aad;
+      outline: none;
+      box-shadow: 0 0 0 3px rgba(0, 74, 173, 0.15);
+    }
+
+    .btn {
+      width: 100%;
+      padding: 12px;
+      background-color: #004aad;
+      border: none;
+      border-radius: 8px;
+      color: #fff;
+      font-weight: 600;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 15px;
+    }
+
+    .btn:hover {
+      background-color: #00337a;
+    }
+
+    .google-btn {
+      width: 100%;
+      padding: 12px;
+      background-color: #ffffff;
+      border: 1px solid #ddd;
+      border-radius: 8px;
+      color: #444;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 15px;
+    }
+
+    .google-btn:hover {
+      background-color: #f1f1f1;
+    }
+
+    .or {
+      margin: 15px 0;
+      color: #999;
+      font-size: 14px;
+      position: relative;
+    }
+
+    .or::before,
+    .or::after {
+      content: "";
+      position: absolute;
+      top: 50%;
+      width: 35%;
+      height: 1px;
+      background: #ccc;
+    }
+
+    .or::before {
+      left: 0;
+    }
+
+    .or::after {
+      right: 0;
+    }
+
+    .signup {
+      margin-top: 18px;
+      color: #555;
+      font-size: 14px;
+    }
+
+    .btn-secondary {
+      margin-top: 10px;
+      width: 100%;
+      padding: 12px;
+      background-color: #f1f1f1;
+      border: 1px solid #ccc;
+      border-radius: 8px;
+      color: #333;
+      font-weight: 500;
+      cursor: pointer;
+      transition: 0.3s;
+      font-size: 15px;
+    }
+
+    .btn-secondary:hover {
+      background-color: #e6e6e6;
+    }
+
+    #error {
+      color: red;
+      font-size: 13px;
+      margin-bottom: 10px;
+      height: 15px;
+    }
+  </style>
+</head>
+<body>
+  <div class="container">
+    <h1>Internship  And Placement System</h1>
+    <h2>Login</h2>
+
+    <form id="loginForm">
+      <label>Email or Username</label>
+      <input type="text" id="username" placeholder="Enter email or username" required>
+
+      <label>Password</label>
+      <input type="password" id="password" placeholder="Enter password" required>
+
+      <p id="error"></p>
+      <button type="submit" class="btn">Login</button>
+
+      <p class="or">OR</p>
+      <button type="button" id="googleLogin" class="google-btn">
+        <img src="https://www.svgrepo.com/show/475656/google-color.svg" alt="Google Icon" width="18" style="vertical-align:middle; margin-right:6px;">
+        Sign in with Google
+      </button>
+
+      <p class="signup">Don’t have an account?</p>
+      <button type="button" id="createAccountBtn" class="btn-secondary">Create Account</button>
+    </form>
+  </div>
+
+  <script>
+    const API_BASE = localStorage.getItem('apiBase') || location.origin;
+    function getToken(){ return localStorage.getItem('authToken')||''; }
+    function setToken(t){ if(t) localStorage.setItem('authToken', t); }
+    document.getElementById("createAccountBtn").addEventListener("click", () => {
+      window.location.href = "profile.html";
+    });
+
+    // Example form validation (optional)
+    document.getElementById("loginForm").addEventListener("submit", (e) => {
+      e.preventDefault();
+      const user = document.getElementById("username").value.trim();
+      const pass = document.getElementById("password").value.trim();
+      const error = document.getElementById("error");
+
+      if (user === "" || pass === "") {
+        error.textContent = "Please fill all fields.";
+      } else {
+        error.textContent = "";
+        // Try backend login first
+        (async () => {
+          try {
+            const res = await fetch(API_BASE + '/api/auth/login', { method:'POST', headers:{'Content-Type':'application/json'}, body: JSON.stringify({ email: user, password: pass }) });
+            if(!res.ok) throw new Error('bad');
+            const data = await res.json();
+            setToken(data.token);
+            alert("Login successful! Redirecting...");
+            window.location.href = "dashbord.html";
+          } catch(e){
+            // Fallback to local profile check
+            const savedUser = JSON.parse(localStorage.getItem("profile"));
+            if (savedUser && (user === savedUser.email || user === savedUser.firstName) && pass === savedUser.password) {
+              alert("Login successful! Redirecting...");
+              window.location.href = "dashbord.html";
+            } else {
+              error.textContent = "Invalid credentials (server/local).";
+            }
+          }
+        })();
+      }
+    });
+  </script>
+</body>
+</html>

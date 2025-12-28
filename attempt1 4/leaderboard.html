@@ -1,0 +1,43 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1.0">
+  <title>Leaderboard</title>
+  <style>
+    body { font-family: Poppins, sans-serif; background:#f7f9fc; padding:30px; }
+    h1 { color:#004aad; }
+    table { width:100%; border-collapse: collapse; background:#fff; box-shadow:0 4px 12px rgba(0,0,0,.06); }
+    th, td { padding:12px 10px; border-bottom:1px solid #eee; text-align:left; }
+    th { background:#f1f5ff; }
+    .btn { margin-top:16px; padding:10px 16px; background:#004aad; color:#fff; border:none; border-radius:6px; cursor:pointer; }
+  </style>
+</head>
+<body>
+  <h1>Leaderboard</h1>
+  <p>Top scores from your local attempts.</p>
+  <table>
+    <thead>
+      <tr>
+        <th>#</th>
+        <th>Date</th>
+        <th>Score</th>
+        <th>Total</th>
+        <th>Percentage</th>
+      </tr>
+    </thead>
+    <tbody id="rows"></tbody>
+  </table>
+  <button class="btn" onclick="location.href='dashbord.html'">Back to Dashboard</button>
+
+  <script>
+    const hist = JSON.parse(localStorage.getItem('testHistory')) || [];
+    const rows = document.getElementById('rows');
+    if(!hist.length){ rows.innerHTML = '<tr><td colspan=5>No attempts yet.</td></tr>'; }
+    else {
+      const sorted = [...hist].sort((a,b)=> b.percentage - a.percentage).slice(0,20);
+      rows.innerHTML = sorted.map((r,i)=>`<tr><td>${i+1}</td><td>${r.date}</td><td>${r.score}</td><td>${r.total}</td><td>${r.percentage}%</td></tr>`).join('');
+    }
+  </script>
+</body>
+</html>
